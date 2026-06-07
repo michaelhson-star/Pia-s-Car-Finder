@@ -100,20 +100,20 @@
         
         <label style="font-weight:600; display:block; margin-bottom:8px;">Select Floor:</label>
         <div class="grid" id="floor-options">
-            <button class="btn-select" onclick="selectFloor('Floor 1')">Floor 1</button>
-            <button class="btn-select" onclick="selectFloor('Floor 2')">Floor 2</button>
-            <button class="btn-select" onclick="selectFloor('Floor 3')">Floor 3</button>
-            <button class="btn-select" onclick="selectFloor('Floor 4')">Floor 4</button>
+            <button class="btn-select" onclick="selectFloor('Floor 1', this)">Floor 1</button>
+            <button class="btn-select" onclick="selectFloor('Floor 2', this)">Floor 2</button>
+            <button class="btn-select" onclick="selectFloor('Floor 3', this)">Floor 3</button>
+            <button class="btn-select" onclick="selectFloor('Floor 4', this)">Floor 4</button>
         </div>
 
         <label style="font-weight:600; display:block; margin-bottom:8px;">Select Side/Spot:</label>
         <div class="grid" id="location-options">
-            <button class="btn-select" onclick="selectLocation('The Food Cellar Side')">Food Cellar</button>
-            <button class="btn-select" onclick="selectLocation('The 5th Street Side')">5th Street</button>
-            <button class="btn-select" onclick="selectLocation('The Diagonal Spots')">Diagonal Spots</button>
-            <button class="btn-select" onclick="selectLocation('The Ninja Spots')">Ninja Spots</button>
-            <button class="btn-select" onclick="selectLocation('The Ramp')">The Ramp</button>
-            <button class="btn-select" onclick="selectLocation('The Parallel Spot')">Parallel Spot</button>
+            <button class="btn-select" onclick="selectLocation('The Food Cellar Side', this)">Food Cellar</button>
+            <button class="btn-select" onclick="selectLocation('The 5th Street Side', this)">5th Street</button>
+            <button class="btn-select" onclick="selectLocation('The Diagonal Spots', this)">Diagonal Spots</button>
+            <button class="btn-select" onclick="selectLocation('The Ninja Spots', this)">Ninja Spots</button>
+            <button class="btn-select" onclick="selectLocation('The Ramp', this)">The Ramp</button>
+            <button class="btn-select" onclick="selectLocation('The Parallel Spot', this)">Parallel Spot</button>
         </div>
 
         <button class="btn-submit" onclick="saveParking()">Save Location</button>
@@ -135,24 +135,22 @@
     let historyLog = JSON.parse(localStorage.getItem('historyLog')) || [];
 
     // UI selection helpers
-    function selectFloor(floor) {
+    function selectFloor(floor, clickedButton) {
         chosenFloor = floor;
-        highlightButtons('floor-options', floor);
+        clearContainerSelection('floor-options');
+        clickedButton.classList.add('active');
     }
 
-    function selectLocation(loc) {
+    function selectLocation(loc, clickedButton) {
         chosenLocation = loc;
-        highlightButtons('location-options', loc);
+        clearContainerSelection('location-options');
+        clickedButton.classList.add('active');
     }
 
-    function highlightButtons(containerId, value) {
+    function clearContainerSelection(containerId) {
         const buttons = document.getElementById(containerId).getElementsByTagName('button');
         for (let btn of buttons) {
-            if (btn.innerText.includes(value.replace('The ', '').split(' ')[0])) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+            btn.classList.remove('active');
         }
     }
 
@@ -168,7 +166,7 @@
 
         // If there's an existing spot, push it to history before overwriting
         if (currentSpot) {
-            historyLog.unshift(currentSpot); // Adds to the top of the history list
+            historyLog.unshift(currentSpot); 
             localStorage.setItem('historyLog', JSON.stringify(historyLog));
         }
 
@@ -179,8 +177,8 @@
         // Reset form variables & view
         chosenFloor = '';
         chosenLocation = '';
-        const activeButtons = document.querySelectorAll('.btn-select.active');
-        activeButtons.forEach(btn => btn.classList.remove('active'));
+        clearContainerSelection('floor-options');
+        clearContainerSelection('location-options');
 
         updateUI();
     }

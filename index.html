@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Finder 3000</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-color: #ffffff;
+            --primary-color: #3b82f6;
+            --text-color: #1f2937;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card-color);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h2, h3 { margin-top: 0; color: #111827; }
+        .section {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .btn-select {
+            background: white;
+            border: 2px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-select.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .btn-submit {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-submit:hover { background: #059669; }
+        .spot-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2563eb;
+            margin: 5px 0;
+        }
+        .time-display { font-size: 13px; color: #6b7280; }
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+        .history-item:last-child { border: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚗 Where Did I Park?</h2>
+
+    <div class="section">
+        <h3>📍 Current Location</h3>
+        <div id="current-spot-box">
+            <p style="color: #6b7280; margin: 0;">No parking location saved yet.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>✏️ Log New Spot</h3>
+        
+        <label style="font-weight:600; display:block; margin-bottom:8px;">Select Floor:</label>
+        <div class="grid" id="floor-options">
+            <button class="btn-select" onclick="selectFloor('Floor 1')">Floor 1</button>
+            <button class="btn-select" onclick="selectFloor('Floor 2')">Floor 2</button>
+            <button class="btn-select" onclick="selectFloor('Floor 3')">Floor 3</button>
+            <button class="btn-select" onclick="selectFloor('Floor 4')">Floor 4</button>
+        </div>
+
+        <label style="font-weight:600; display:block; margin-bottom:8px;">Select Side/Spot:</label>
+        <div class="grid" id="location-options">
+            <button class="btn-select" onclick="selectLocation('The Food Cellar Side')">Food Cellar</button>
+            <button class="btn-select" onclick="selectLocation('The 5th Street Side')">5th Street</button>
+            <button class="btn-select" onclick="selectLocation('The Diagonal Spots')">Diagonal Spots</button>
+            <button class="btn-select" onclick="selectLocation('The Ninja Spots')">Ninja Spots</button>
+            <button class="btn-select" onclick="selectLocation('The Ramp')">The Ramp</button>
+            <button class="btn-select" onclick="selectLocation('The Parallel Spot')">Parallel Spot</button>
+        </div>
+
+        <button class="btn-submit" onclick="saveParking()">Save Location</button>
+    </div>
+
+    <div class="section">
+        <h3>⏳ History Logs</h3>
+        <div id="history-box" style="max-height: 150px; overflow-y: auto;">
+            <p style="color: #9ca3af; margin: 0; font-size: 14px;">No history yet.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // State variables
+    let chosenFloor = '';
+    let chosenLocation = '';
+    let currentSpot = JSON.parse(localStorage.getItem('currentSpot')) || null;
+    let historyLog = JSON.parse(localStorage.getItem('historyLog')) || [];
+
+    // UI selection helpers
+    function selectFloor(floor) {
+        chosenFloor = floor;
+        highlightButtons('floor-options', floor);
+    }
+
+    function selectLocation(loc) {
+        chosenLocation = loc;
+        highlightButtons('location-options', loc);
+    }
+
+    function highlightButtons(containerId, value) {
+        const buttons = document.getElementById(containerId).getElementsByTagName('button');
+        for (let btn of buttons) {
+            if (btn.innerText.includes(value.replace('The ', '').split(' ')[0])) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+    }
+
+    // Save Logic
+    function saveParking() {
+        if (!chosenFloor || !chosenLocation) {
+            alert("Please select both a floor and a location before saving!");
+            return;
+        }
+
+        const now = new Date();
+        const formattedDate = now.toLocaleDateString() + ' @ ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+        // If there's an existing spot, push it to history before overwriting
+        if (currentSpot) {
+            historyLog.unshift(currentSpot); // Adds to the top of the history list
+            localStorage.setItem('historyLog', JSON.stringify(historyLog));
+        }
+
+        // Set new active spot
+        currentSpot = { floor: chosenFloor, location: chosenLocation, date: formattedDate };
+        localStorage.setItem('currentSpot', JSON.stringify(currentSpot));
+
+        // Reset form variables & view
+        chosenFloor = '';
+        chosenLocation = '';
+        const activeButtons = document.querySelectorAll('.btn-select.active');
+        activeButtons.forEach(btn => btn.classList.remove('active'));
+
+        updateUI();
+    }
+
+    // Update screen
+    function updateUI() {
+        const spotBox = document.getElementById('current-spot-box');
+        const historyBox = document.getElementById('history-box');
+
+        // Render current spot
+        if (currentSpot) {
+            spotBox.innerHTML = `
+                <div class="spot-display">🚗 ${currentSpot.floor}</div>
+                <div style="font-weight: 500; margin-bottom: 4px;">${currentSpot.location}</div>
+                <div class="time-display">Parked: ${currentSpot.date}</div>
+            `;
+        }
+
+        // Render history
+        if (historyLog.length > 0) {
+            historyBox.innerHTML = historyLog.map(item => `
+                <div class="history-item">
+                    <strong>${item.floor}</strong> — ${item.location} <br>
+                    <span class="time-display">${item.date}</span>
+                </div>
+            `).join('');
+        }
+    }
+
+    // Load initial data on startup
+    updateUI();
+</script>
+
+</body>
+</html>

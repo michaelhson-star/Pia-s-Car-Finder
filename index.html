@@ -174,27 +174,30 @@
         currentSpot = { floor: chosenFloor, location: chosenLocation, date: formattedDate };
         localStorage.setItem('currentSpot', JSON.stringify(currentSpot));
 
-        // Reset form variables & view
+        // Reset input variables & uncheck buttons for next use
         chosenFloor = '';
         chosenLocation = '';
         clearContainerSelection('floor-options');
         clearContainerSelection('location-options');
 
+        // Refresh screen to show the newly pinned current spot and updated history
         updateUI();
     }
 
-    // Update screen
+    // Update screen displays
     function updateUI() {
         const spotBox = document.getElementById('current-spot-box');
         const historyBox = document.getElementById('history-box');
 
-        // Render current spot
+        // Render current spot (This will now persist until overwritten)
         if (currentSpot) {
             spotBox.innerHTML = `
                 <div class="spot-display">🚗 ${currentSpot.floor}</div>
                 <div style="font-weight: 500; margin-bottom: 4px;">${currentSpot.location}</div>
                 <div class="time-display">Parked: ${currentSpot.date}</div>
             `;
+        } else {
+            spotBox.innerHTML = `<p style="color: #6b7280; margin: 0;">No parking location saved yet.</p>`;
         }
 
         // Render history
@@ -208,7 +211,7 @@
         }
     }
 
-    // Load initial data on startup
+    // Load saved data immediately on startup
     updateUI();
 </script>
 
